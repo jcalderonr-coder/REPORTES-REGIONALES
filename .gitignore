@@ -1,0 +1,17 @@
+# Python / Backend
+__pycache__/
+*.pyc
+venv/
+env/
+.env
+pricing-app/backend/storage/app.db
+
+# Node / Frontend
+node_modules/
+dist/
+.vite-temp/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tabla de Precios y Márgenes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style data-purpose="custom-fonts">
+    @import url('https://fonts.googleapis.com/css2?family=Arial:wght@400;700&display=swap');
+    body {
+      font-family: 'Arial', sans-serif;
+    }
+  </style>
+<style data-purpose="table-styles">
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid #d1d5db; /* gray-300 */
+      background-color: white;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1500px; /* Ensure wide layout */
+      font-size: 13px; /* Slightly smaller font to fit data */
+    }
+    .history-table {
+      min-width: 100%;
+    }
+    th, td {
+      border: 1px solid #e5e7eb; /* gray-200 */
+      padding: 0.5rem 0.75rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+    /* Headers */
+    th {
+      background-color: #f9fafb; /* gray-50 */
+      color: #374151; /* gray-700 */
+      font-weight: bold;
+      text-align: center;
+      border-top: none;
+      border-bottom: 2px solid #d1d5db; /* gray-300 */
+      line-height: 1.2;
+    }
+    
+    /* Left align text columns */
+    td.text-left { text-align: left; }
+    td.text-center { text-align: center; }
+
+    /* Alternate row background */
+    tr:nth-child(even) {
+      background-color: #f9fafb; /* gray-50 */
+    }
+
+    /* Green highlight columns */
+    .bg-green-highlight { background-color: #a3e635; font-weight: bold; } /* lime-400 */
+    .bg-green-highlight-light { background-color: #bef264; font-weight: bold; } /* lime-300 */
+    .bg-green-highlight-dark { background-color: #84cc16; font-weight: bold; } /* lime-500 */
+
+    /* Red text for negative margins */
+    .text-red-margin { color: #dc2626; } /* red-600 */
+    
+    /* Little green triangle top left of Clave cells */
+    .clave-cell {
+      position: relative;
+    }
+    .clave-cell::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-top: 6px solid #22c55e; /* green-500 */
+      border-right: 6px solid transparent;
+    }
+    
+    /* Input styles */
+    .n-input {
+      width: 60px;
+      padding: 0.25rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.25rem;
+      text-align: center;
+      font-size: 13px;
+    }
+    .n-input:focus {
+      outline: none;
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 1px #9ca3af;
+    }
+
+    .price-input {
+      width: 70px;
+      padding: 0.15rem;
+      border: 1px solid transparent;
+      background-color: transparent;
+      text-align: right;
+      font-size: 13px;
+      font-weight: bold;
+      font-family: inherit;
+    }
+    .price-input:focus {
+      outline: none;
+      background-color: white;
+      border-color: #9ca3af;
+      border-radius: 0.25rem;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    .modal-content {
+      background-color: white;
+      width: 100%;
+      max-width: 1400px;
+      max-height: 90vh;
+      overflow: hidden;
+      border-radius: 0.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 p-8">
+<!-- BEGIN: Filter Bar -->
+<div class="bg-white border border-gray-200 rounded shadow-sm p-4 mb-4 flex flex-wrap items-center gap-4">
+<div class="flex items-center">
+<span class="bg-gray-100 border border-gray-300 px-3 py-1.5 text-sm text-gray-700 rounded-l">Línea</span>
+<select class="border border-l-0 border-gray-300 px-3 py-1.5 text-sm rounded-r focus:ring-0 focus:border-gray-400 outline-none text-gray-700">
+<option>Seleccionar...</option>
+</select>
+</div>
+<div class="flex items-center">
+<span class="bg-gray-100 border border-gray-300 px-3 py-1.5 text-sm text-gray-700 rounded-l">Sublínea</span>
+<select class="border border-l-0 border-gray-300 px-3 py-1.5 text-sm rounded-r focus:ring-0 focus:border-gray-400 outline-none text-gray-700">
+<option>Seleccionar...</option>
+</select>
+</div>
+<div class="flex items-center">
+<span class="bg-gray-100 border border-gray-300 px-3 py-1.5 text-sm text-gray-700 rounded-l">Clasificación de Precios</span>
+<select class="border border-l-0 border-gray-300 px-3 py-1.5 text-sm rounded-r focus:ring-0 focus:border-gray-400 outline-none text-gray-700">
+<option>Seleccionar...</option>
+</select>
+</div><div class="flex items-center"><span class="bg-gray-100 border border-gray-300 px-3 py-1.5 text-sm text-gray-700 rounded-l">Segmentación</span><select class="border border-l-0 border-gray-300 px-3 py-1.5 text-sm rounded-r focus:ring-0 focus:border-gray-400 outline-none text-gray-700"><option>Seleccionar...</option></select></div>
+</div>
+<!-- END: Filter Bar -->
+<!-- BEGIN: TableContainer -->
+<div class="bg-white p-4 border border-gray-200 rounded shadow-sm mb-8">
+<div class="table-container shadow-sm" data-purpose="pricing-table-container">
+<table id="pricing-table">
+<thead>
+<tr><th class="">Clave</th><th class="">Nombre de<br/>Artículo</th><th class="">Minimo</th><th class="">2! Minimo</th><th class="">contar</th><th class="">n</th><th class="">Tipo de precio</th><th class="">Sucursal</th><th class="">Competencia</th><th class="">Ticket</th><th class="">TOPE 1</th><th class="">TOPE 2</th><th class="">TOPE 3</th><th class="">$ Final<br/>Segmento 1</th><th class="">% Margen S1</th><th class="">$ Final<br/>Segmento 2</th><th class="">% Margen S2</th><th class="">$ Final<br/>Segmento 3</th><th class="">% Margen S3</th></tr>
+</thead>
+<tbody>
+<!-- Row 1 -->
+<tr><td class="clave-cell text-left">7000004</td><td class="text-left">CHILES JALAPEI</td><td class="">$533.00</td><td class="">$533.00</td><td class="text-center">34</td><td class="text-center"><input class="n-input" onchange="simulateUpdate(this)" type="number" value="70"/></td><td class="text-left">Precio Verificador</td><td class="text-left">ZAT</td><td class="text-left">SUPER TIENDAZZ</td><td class="text-center">T</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="bg-green-highlight"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="538.38"/></div></td><td class="">1.36%</td><td class="bg-green-highlight-light"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="555.03"/></div></td><td class="">1.36%</td><td class="bg-green-highlight-dark"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="572.75"/></div></td><td class="">1.36%</td></tr>
+<!-- Row 2 -->
+<tr><td class="clave-cell text-left">7001020</td><td class="text-left">CHILES EN RAJA</td><td class="">$641.50</td><td class="">$643.00</td><td class="text-center">38</td><td class="text-center"><input class="n-input" onchange="simulateUpdate(this)" type="number" value="69"/></td><td class="text-left">Precio Chequeo de Tienda</td><td class="text-left">ZTL</td><td class="text-left">SCORPION CLUB</td><td class="text-center"></td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="bg-green-highlight"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="647.98"/></div></td><td class="text-red-margin">-2.79%</td><td class="bg-green-highlight-light"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="674.98"/></div></td><td class="text-red-margin">-2.79%</td><td class="bg-green-highlight-dark"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="704.33"/></div></td><td class="text-red-margin">-2.79%</td></tr>
+<!-- Row 3 -->
+<tr><td class="clave-cell text-left">7001025</td><td class="text-left">CHILES EN RAJA</td><td class="">$306.90</td><td class="">$309.00</td><td class="text-center">34</td><td class="text-center"><input class="n-input" onchange="simulateUpdate(this)" type="number" value="68"/></td><td class="text-left">Precio Verificador</td><td class="text-left">ZAT</td><td class="text-left">SCORPION CLUB</td><td class="text-center">T</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="bg-green-highlight"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="310.00"/></div></td><td class="text-red-margin">-2.28%</td><td class="bg-green-highlight-light"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="322.92"/></div></td><td class="text-red-margin">-2.28%</td><td class="bg-green-highlight-dark"><div class="flex justify-end items-center"><span class="">$</span><input class="price-input" onchange="recalcMargin(this)" step="0.01" type="number" value="336.96"/></div></td><td class="text-red-margin">-2.28%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="mt-4 flex justify-end gap-3">
+<button class="bg-[#337ab7] hover:bg-[#286090] text-white px-5 py-2 rounded text-sm transition-colors shadow-sm">
+      Aceptar
+    </button>
+<button class="bg-[#5cb85c] hover:bg-[#449d44] text-white px-5 py-2 rounded text-sm transition-colors shadow-sm">Cancelar</button>
+</div>
+</div>
+<!-- END: TableContainer -->
+<!-- BEGIN: History Table Container -->
+<div class="bg-white p-4 border border-gray-200 rounded shadow-sm">
+<h2 class="text-lg font-bold mb-4 text-gray-700">Historial de Ajustes</h2>
+<div class="table-container shadow-sm" data-purpose="history-table-container">
+<table class="history-table">
+<thead>
+<tr>
+<th class="text-left w-1/4">Fecha</th>
+<th class="text-center">Claves Ajustadas</th>
+<th class="text-left">Segmentos</th>
+<th class="text-center">Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="text-left">24/05/2024 14:30:15</td>
+<td class="text-center">5</td>
+<td class="text-left">Segmento 1, Segmento 2</td>
+<td class="text-center">
+<button class="bg-[#337ab7] hover:bg-[#286090] text-white px-3 py-1 rounded text-xs transition-colors" onclick="openModal()">Detalle</button>
+</td>
+</tr>
+<tr>
+<td class="text-left">23/05/2024 10:15:42</td>
+<td class="text-center">3</td>
+<td class="text-left">Segmento 1, Segmento 3</td>
+<td class="text-center">
+<button class="bg-[#337ab7] hover:bg-[#286090] text-white px-3 py-1 rounded text-xs transition-colors" onclick="openModal()">Detalle</button>
+</td>
+</tr>
+<tr>
+<td class="text-left">22/05/2024 16:45:00</td>
+<td class="text-center">12</td>
+<td class="text-left">Segmento 1, Segmento 2, Segmento 3</td>
+<td class="text-center">
+<button class="bg-[#337ab7] hover:bg-[#286090] text-white px-3 py-1 rounded text-xs transition-colors" onclick="openModal()">Detalle</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- END: History Table Container -->
+<!-- BEGIN: Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+<div class="modal-content shadow-xl">
+<div class="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+<h3 class="font-bold text-gray-700">Detalle de Ajustes</h3>
+<button class="text-gray-400 hover:text-gray-600" onclick="closeModal()">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+<div class="p-4 overflow-auto flex-1">
+<div class="table-container border border-gray-300">
+<table>
+<thead>
+<tr><th class="">Clave</th><th class="">Nombre de<br/>Artículo</th><th class="">Minimo</th><th class="">2! Minimo</th><th class="">contar</th><th class="">n</th><th class="">Tipo de precio</th><th class="">Sucursal</th><th class="">Competencia</th><th class="">Ticket</th><th class="">TOPE 1</th><th class="">TOPE 2</th><th class="">TOPE 3</th><th class="">$ Final<br/>Segmento 1</th><th class="">% Margen S1</th><th class="">$ Final<br/>Segmento 2</th><th class="">% Margen S2</th><th class="">$ Final<br/>Segmento 3</th><th class="">% Margen S3</th></tr>
+</thead>
+<tbody>
+<tr><td class="clave-cell text-left">7000004</td><td class="text-left">CHILES JALAPEI</td><td class="">$533.00</td><td class="">$533.00</td><td class="text-center">34</td><td class="text-center">70</td><td class="text-left">Precio Verificador</td><td class="text-left">ZAT</td><td class="text-left">SUPER TIENDAZZ</td><td class="text-center">T</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="bg-green-highlight">$538.38</td><td class="">1.36%</td><td class="bg-green-highlight-light">$555.03</td><td class="">1.36%</td><td class="bg-green-highlight-dark">$572.75</td><td class="">1.36%</td></tr>
+<tr><td class="clave-cell text-left">7001020</td><td class="text-left">CHILES EN RAJA</td><td class="">$641.50</td><td class="">$643.00</td><td class="text-center">38</td><td class="text-center">69</td><td class="text-left">Precio Chequeo de Tienda</td><td class="text-left">ZTL</td><td class="text-left">SCORPION CLUB</td><td class="text-center"></td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="text-center">Ok</td><td class="bg-green-highlight">$647.98</td><td class="text-red-margin">-2.79%</td><td class="bg-green-highlight-light">$674.98</td><td class="text-red-margin">-2.79%</td><td class="bg-green-highlight-dark">$704.33</td><td class="text-red-margin">-2.79%</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="p-4 border-t border-gray-200 bg-gray-50 flex justify-end">
+<button class="bg-[#5cb85c] hover:bg-[#449d44] text-white px-5 py-2 rounded text-sm transition-colors shadow-sm font-bold" onclick="closeModal()">Cancelar</button>
+</div>
+</div>
+</div>
+<!-- END: Detail Modal -->
+<script>
+  function openModal() {
+    document.getElementById('detailModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('detailModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
+
+  window.onclick = function(event) {
+    const modal = document.getElementById('detailModal');
+    if (event.target == modal) {
+      closeModal();
+    }
+  }
+
+  function recalcMargin(inputElement) {
+    const tr = inputElement.closest('tr');
+    const cells = tr.querySelectorAll('td');
+    
+    // Extract Minimo
+    const minimoStr = cells[2].textContent.replace('$', '').replace(',', '');
+    const minimo = parseFloat(minimoStr) || 0;
+    
+    // Find which segment this is
+    const td = inputElement.closest('td');
+    let marginIndex = -1;
+    if (td.cellIndex === 13) marginIndex = 14;
+    else if (td.cellIndex === 15) marginIndex = 16;
+    else if (td.cellIndex === 17) marginIndex = 18;
+    
+    if (marginIndex !== -1) {
+      const finalPrice = parseFloat(inputElement.value) || 0;
+      if (finalPrice > 0) {
+        const margin = ((finalPrice - minimo) / finalPrice) * 100;
+        cells[marginIndex].textContent = margin.toFixed(2) + '%';
+        
+        if (margin < 0) {
+          cells[marginIndex].className = 'text-red-margin';
+        } else {
+          cells[marginIndex].className = '';
+        }
+      }
+    }
+  }
+
+  function simulateUpdate(inputElement) {
+    const tr = inputElement.closest('tr');
+    const cells = tr.querySelectorAll('td');
+    
+    // Simulate updating Tipo de precio
+    const tipos = ['Precio Verificador', 'Precio Chequeo de Tienda', 'Precio Competitivo', 'Precio Promoción'];
+    cells[6].textContent = tipos[Math.floor(Math.random() * tipos.length)];
+    
+    // Simulate updating Sucursal
+    const sucursales = ['ZAT', 'ZTL', 'CEN', 'NOR', 'SUR'];
+    cells[7].textContent = sucursales[Math.floor(Math.random() * sucursales.length)];
+    
+    // Simulate updating Competencia
+    const competencias = ['SUPER TIENDAZZ', 'SCORPION CLUB', 'ANICETOS', 'MERCADON', 'LA BODEGA'];
+    cells[8].textContent = competencias[Math.floor(Math.random() * competencias.length)];
+    
+    // Simulate updating Ticket
+    const tickets = ['T', '', 'P', 'V'];
+    cells[9].textContent = tickets[Math.floor(Math.random() * tickets.length)];
+    
+    // Simulate updating Prices and Margins based on the new 'n' value
+    const nVal = parseFloat(inputElement.value) || 0;
+    const basePrice = (Math.random() * 400 + 100) + (nVal * 0.5); // Random base influenced by 'n'
+    
+    const updateSegment = (priceIndex, marginIndex, priceMultiplier) => {
+      const price = basePrice * priceMultiplier;
+      
+      const input = cells[priceIndex].querySelector('input.price-input');
+      if (input) {
+        input.value = price.toFixed(2);
+      }
+      
+      const minimoStr = cells[2].textContent.replace('$', '').replace(',', '');
+      const minimo = parseFloat(minimoStr) || 0;
+      
+      const margin = ((price - minimo) / price) * 100;
+      cells[marginIndex].textContent = margin.toFixed(2) + '%';
+      
+      // Update styling based on margin value
+      if (margin < 0) {
+        cells[marginIndex].className = 'text-red-margin';
+      } else {
+        cells[marginIndex].className = '';
+      }
+    };
+    
+    // Segment 1
+    updateSegment(13, 14, 1.0);
+    // Segment 2
+    updateSegment(15, 16, 1.04);
+    // Segment 3
+    updateSegment(17, 18, 1.08);
+  }
+</script>
+</body></html>
